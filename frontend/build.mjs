@@ -1,0 +1,231 @@
+import { createHash } from 'node:crypto';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { products, site } from './products.mjs';
+
+const dist = new URL('../dist/', import.meta.url);
+const publicDir = new URL('./public/', import.meta.url);
+const stylesheetVersion = createHash('sha256')
+  .update(await readFile(new URL('assets/site.css', publicDir)))
+  .digest('hex').slice(0, 12);
+const featured = products.filter(product => product.featured);
+const upcoming = products.filter(product => !product.featured && !product.partnerApp);
+const partnerApp = products.find(product => product.partnerApp);
+const routes = [];
+const safe = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[character]);
+const appPath = product => '/apps/' + product.slug + '/';
+const logo = '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Qarehub</span>';
+const heroImage = '/assets/product-family.webp';
+const glyphs = {
+  quickqare: '<path d="m4 11 8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 15h6m-3-3v6"/>',
+  'quickqare-partner': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 13h18m-10 0v2h2v-2"/>',
+  indopdf: '<path d="M8 3h6l4 4v14H6V3h2z"/><path d="M14 3v5h4M9 12h6m-6 4h6"/>',
+  indocut: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+  indosheet: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 14h16M10 9v11M15 9v11"/>',
+  'carrom-royale': '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M7 7h.01m10 0h.01M7 17h.01m10 0h.01"/>',
+};
+
+function icon(product) {
+  return `<span class="app-icon ${product.theme}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${glyphs[product.slug]}</svg></span>`;
+}
+
+function breadcrumbs(items) {
+  return `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${items.map(([label, url]) => `<li>${url ? `<a href="${url}">${safe(label)}</a>` : `<span aria-current="page">${safe(label)}</span>`}</li>`).join('')}</ol></nav>`;
+}
+
+function layout(title, description, path, main, { index = true } = {}) {
+  return `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8f3">
+<title>${safe(title)}</title>
+<meta name="description" content="${safe(description)}">
+${index ? `<link rel="canonical" href="${site.origin + path}">` : '<meta name="robots" content="noindex">'}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Qarehub">
+<meta property="og:title" content="${safe(title)}">
+<meta property="og:description" content="${safe(description)}">
+<meta property="og:url" content="${site.origin + path}">
+<meta property="og:image" content="${site.origin + heroImage}">
+<meta property="og:image:alt" content="Illustrated previews of three Qarehub apps">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v=${stylesheetVersion}">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="shell bar">
+  <a class="brand" href="/" aria-label="Qarehub home">${logo}</a>
+  <nav class="main-nav" aria-label="Main navigation"><a href="/#apps"${path.startsWith('/apps/') ? ' aria-current="true"' : ''}>Our apps</a><a href="/company/"${path === '/company/' ? ' aria-current="page"' : ''}>Company</a><a href="/privacy/"${path === '/privacy/' ? ' aria-current="page"' : ''}>Privacy</a></nav>
+  <a class="button quiet header-action" href="/support/"${path === '/support/' ? ' aria-current="page"' : ''}>Support</a>
+</div></header>
+<main id="main">${main}</main>
+<footer class="footer"><div class="shell">
+  <div class="footer-top">
+    <div class="footer-brand"><a class="brand" href="/" aria-label="Qarehub home">${logo}</a><p>${site.legalName}</p></div>
+    <nav class="footer-links" aria-label="Products"><p>Products</p>${featured.map(product => `<a href="${appPath(product)}">${safe(product.name)}</a>`).join('')}<a href="${appPath(partnerApp)}">QuickQare Partner</a></nav>
+    <nav class="footer-links" aria-label="Company resources"><p>Qarehub</p><a href="/company/">About</a><a href="/support/">Support</a><a href="/privacy/">Privacy centre</a></nav>
+  </div>
+  <div class="footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} ${site.legalName}</span><span>India</span></div>
+</div></footer></body></html>`;
+}
+
+function card(product) {
+  return `<article class="app-card ${product.theme}">
+  <div class="card-top">${icon(product)}<span class="category">${safe(product.category)}</span></div>
+  <div class="card-body"><h3>${safe(product.name)}</h3><p>${safe(product.description)}</p></div>
+  <a class="text-link" href="${appPath(product)}">Explore ${safe(product.name)}</a>
+</article>`;
+}
+
+function appRow(product, url = appPath(product), label = product.category) {
+  return `<a class="app-row" href="${url}">${icon(product)}<span><strong>${safe(product.name)}</strong><small>${safe(label)}</small></span></a>`;
+}
+
+function companyProduct(product, description) {
+  return `<article class="company-product">${icon(product)}<div>
+    <h4>${safe(product.name)}</h4><p>${safe(description)}</p>
+    <a class="text-link" href="${appPath(product)}">Explore ${safe(product.name)}</a>
+  </div></article>`;
+}
+
+const companyPortfolio = [
+  ['Home services', [
+    ['quickqare', 'QuickQare helps households in supported areas of Kolkata book home services. Customers can check availability by PIN code, choose a service and appointment slot, and track their booking in the app. The catalogue includes AC servicing, repairs and installation, at-home beauty and salon appointments, and mehendi for occasions including weddings.'],
+    ['quickqare-partner', 'QuickQare Partner is the companion app for the professionals who fulfil those bookings. They can manage their availability, receive job requests, update the status of a visit, and review their earnings and payout information.'],
+  ]],
+  ['Mobile tools', [
+    ['indopdf', 'IndoPDF turns paper documents into PDFs using a phone camera. It is built for tasks such as digitising receipts, forms and handwritten notes. Users can review the captured pages, adjust the crop, and save a PDF for filing or sharing.'],
+    ['indocut', 'IndoCut is a mobile video editor for people who record and edit on their phones. It focuses on taking everyday footage from source clips to a finished video that users can export and share.'],
+  ]],
+  ['In development', [
+    ['indosheet', 'IndoSheet is a mobile spreadsheet app in development for organising information in tables. It is intended for everyday work such as maintaining lists, keeping simple records, and tracking tasks.'],
+    ['carrom-royale', 'Carrom Royale brings traditional carrom to mobile. The game is being developed around the familiar board, striker and pockets, with modes including classic carrom, Pocket Race and Freestyle.'],
+  ]],
+];
+
+const home = `
+<section class="hero"><div class="shell hero-grid">
+  <div class="hero-copy"><p class="eyebrow">Qarehub Technologies</p>
+    <h1>Technology for <span class="hero-accent">everyday life.</span></h1>
+    <p class="hero-intro">Book home services in Kolkata, scan documents, or edit videos from your phone.</p>
+    <div class="actions"><a href="/#apps" class="button primary">Explore our apps</a><a href="/company/" class="button quiet">About Qarehub</a></div>
+  </div>
+  <figure class="hero-art"><img src="${heroImage}" width="1536" height="1024" alt="Illustrated previews of the QuickQare, IndoPDF and IndoCut apps" fetchpriority="high"></figure>
+</div></section>
+<section id="apps" class="section portfolio"><div class="shell">
+  <div class="section-heading"><h2>Our apps</h2></div>
+  <div class="card-grid">${featured.map(card).join('')}</div>
+  <div class="portfolio-more">
+    <div class="more-panel"><h3>For service professionals</h3>${appRow(partnerApp)}</div>
+    <div class="more-panel"><h3>In development</h3><div class="upcoming-list">${upcoming.map(product => appRow(product)).join('')}</div></div>
+  </div>
+</div></section>
+<section class="support-band"><div class="shell band-inner">
+  <div><h2>Need help with an app?</h2><p>Find product support, booking help, and privacy information.</p></div>
+  <div class="actions"><a class="button light" href="/support/">Visit support</a><a class="button inverse" href="/privacy/">Privacy centre</a></div>
+</div></section>`;
+
+function intro(label, title, description, crumbs) {
+  return `<section class="inner-hero"><div class="shell">${breadcrumbs(crumbs)}
+    ${label ? `<p class="eyebrow">${safe(label)}</p>` : ''}<h1>${safe(title)}</h1><p class="page-intro">${safe(description)}</p>
+  </div></section>`;
+}
+
+function content(markup) {
+  return `<section class="section"><div class="shell readable">${markup}</div></section>`;
+}
+
+function productActions(product) {
+  const links = [
+    [product.url, `Visit ${product.name}`],
+    [product.googlePlay, 'Google Play'],
+    [product.appStore, 'App Store'],
+  ].filter(([url]) => url);
+  if (!links.length) return `<p class="release-note">${product.featured || product.partnerApp ? 'App store links will be available at launch.' : 'In development'}</p>`;
+  return `<div class="actions">${links.map(([url, label], index) => `<a class="button ${index === 0 ? 'primary' : 'quiet'}" href="${safe(url)}">${safe(label)}</a>`).join('')}</div>`;
+}
+
+function productPage(product) {
+  const path = appPath(product);
+  return `<section class="inner-hero product-hero ${product.theme}"><div class="shell">
+    ${breadcrumbs([['Our apps', '/#apps'], [product.name]])}
+    <div class="product-lockup">
+      ${icon(product)}
+      <div><p class="eyebrow">${safe(product.category)}</p><h1>${safe(product.name)}</h1></div>
+    </div>
+    <p class="page-intro">${safe(product.description)}</p>
+    ${productActions(product)}
+  </div></section>
+  ${product.features.length ? `<section class="section"><div class="shell"><h2>What you can do</h2>
+    <dl class="feature-list">${product.features.map(([label, detail]) => `<div><dt>${safe(label)}</dt><dd>${safe(detail)}</dd></div>`).join('')}</dl>
+  </div></section>` : ''}
+  <section class="section product-support" id="support"><div class="shell split-section">
+    <div><h2>App support</h2><p>${safe(product.support)}</p></div>
+    <div class="link-list"><a href="/support/#contact">Support and contact</a><a href="${path}privacy/">Privacy information</a>${product.slug === 'quickqare' ? `<a href="${appPath(partnerApp)}">QuickQare Partner app</a>` : ''}</div>
+  </div></section>`;
+}
+
+async function page(path, title, description, body, options) {
+  const file = new URL(path === '/404.html' ? '404.html' : path.slice(1) + 'index.html', dist);
+  await mkdir(new URL('.', file), { recursive: true });
+  await writeFile(file, layout(title, description, path, body, options));
+  if (options?.index !== false) routes.push(path);
+}
+
+await rm(dist, { recursive: true, force: true });
+await mkdir(dist, { recursive: true });
+await cp(publicDir, dist, { recursive: true });
+
+await page('/', 'Qarehub Technologies | QuickQare, IndoPDF & IndoCut',
+  'Explore Qarehub Technologies apps for home services, document scanning and mobile video editing.', home);
+
+await page('/company/', 'Company | Qarehub',
+  'Meet Qarehub Technologies Private Limited and explore its home services platform, mobile tools and products in development.',
+  intro('Company', 'About Qarehub', 'Qarehub Technologies Private Limited is an Indian technology company. We build a home services platform for customers and service professionals, alongside mobile software for working with documents, video and data.', [['Company']]) +
+  `<section class="section" id="what-we-build"><div class="shell split-section company-page">
+    <div><h2>What we build</h2>
+      ${companyPortfolio.map(([label, entries]) => `<section class="company-group"><h3>${safe(label)}</h3>
+        ${entries.map(([slug, description]) => companyProduct(products.find(product => product.slug === slug), description)).join('')}
+      </section>`).join('')}
+    </div>
+    <aside class="company-details"><h2>Company information</h2><dl><div><dt>Registered name</dt><dd>${safe(site.legalName)}</dd></div><div><dt>Country</dt><dd>India</dd></div></dl><a href="/#apps" class="text-link">Explore our apps</a></aside>
+  </div></section>`);
+
+await page('/support/', 'Support & contact | Qarehub',
+  'Find app support and ways to contact Qarehub.',
+  intro('', 'Support and contact', 'Choose an app for help or visit QuickQare for booking enquiries.', [['Support']]) +
+  `<section class="section"><div class="shell split-section">
+    <div><h2>Help by app</h2><div class="support-grid">${products.map(product => appRow(product, appPath(product) + '#support')).join('')}</div></div>
+    <div class="company-details" id="contact"><h2>Contact</h2><p>For QuickQare bookings, service coverage and partner enquiries, visit QuickQare.</p>
+    <a class="button primary" href="https://quickqare.in">Visit QuickQare</a>
+    ${site.email ? `<p>For other enquiries, email <a href="mailto:${safe(site.email)}">${safe(site.email)}</a>.</p>` : ''}</div>
+  </div></section>`);
+
+await page('/privacy/', 'Privacy centre | Qarehub',
+  'Find privacy information for the Qarehub website and apps.',
+  intro('', 'Privacy centre', 'Find privacy information for the Qarehub website and individual apps.', [['Privacy centre']]) +
+  `<section class="section"><div class="shell split-section">
+    <div><h2>App privacy</h2><div class="link-list">${products.map(product => `<a href="${appPath(product)}privacy/">${safe(product.name)} privacy</a>`).join('')}</div></div>
+    <div class="company-details"><h2>Website privacy</h2><p>This website has no sign-in, forms, advertising scripts or analytics tags. The hosting provider may process technical request information to operate the website.</p></div>
+  </div></section>`);
+
+for (const product of products) {
+  const path = appPath(product);
+  await page(path, `${product.name} | Qarehub`, product.description, productPage(product));
+  await page(path + 'privacy/', `${product.name} privacy information | Qarehub`,
+    `App privacy information for ${product.name}.`,
+    intro('', `${product.name} privacy`, `Privacy information for the ${product.name} app.`, [['Privacy centre', '/privacy/'], [product.name]]) +
+    content(product.privacyUrl ? `<a class="button primary" href="${safe(product.privacyUrl)}">Read the privacy policy</a>`
+      : product.url ? `<p>For privacy information about QuickQare services, visit the QuickQare website.</p><a class="button primary" href="${safe(product.url)}">Visit QuickQare</a>`
+      : `<p>The privacy policy for ${safe(product.name)} will be published before its app store release.</p><a class="text-link" href="/privacy/">Back to privacy centre</a>`),
+    { index: false });
+}
+
+await page('/404.html', 'Page not found | Qarehub', 'The requested Qarehub page could not be found.',
+  intro('', 'Page not found', 'The page you requested could not be found.', [['Page not found']]) +
+  content('<a class="button primary" href="/">Back to home</a>'), { index: false });
+
+await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(path => `  <url><loc>${site.origin + path}</loc></url>`).join('\n')}\n</urlset>\n`);
+await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`);
+console.log(`Built ${routes.length} indexable Qarehub pages.`);

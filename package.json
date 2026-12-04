@@ -1,0 +1,11 @@
+{
+  "name": "qarehub-website",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node frontend/build.mjs",
+    "start": "node --env-file-if-exists=.env backend/server.mjs",
+    "dev": "npm run build && npm start"
+  }
+}
