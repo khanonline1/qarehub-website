@@ -162,8 +162,39 @@ function productPage(product) {
   </div></section>` : ''}
   <section class="section product-support" id="support"><div class="shell split-section">
     <div><h2>App support</h2><p>${safe(product.support)}</p></div>
-    <div class="link-list"><a href="/support/#contact">Support and contact</a><a href="${path}privacy/">Privacy information</a>${product.slug === 'quickqare' ? `<a href="${appPath(partnerApp)}">QuickQare Partner app</a>` : ''}</div>
+    <div class="link-list"><a href="/support/#contact">Support and contact</a><a href="${path}privacy/">Privacy information</a>${product.slug === 'indopdf' ? `<a href="${path}terms/">Terms and conditions</a>` : ''}${product.slug === 'quickqare' ? `<a href="${appPath(partnerApp)}">QuickQare Partner app</a>` : ''}</div>
   </div></section>`;
+}
+
+
+// Minimal markdown renderer for the legal documents in frontend/legal (headings, paragraphs, bullets, tables, bold, links).
+function inline(text) {
+  return safe(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+}
+async function legalDoc(name) {
+  const lines = (await readFile(new URL(`./legal/${name}.md`, import.meta.url), 'utf8')).split(/\r?\n/);
+  const out = []; let title = ''; let para = []; let list = []; let table = [];
+  const flush = () => {
+    if (para.length) out.push(`<p>${para.map(inline).join('<br>')}</p>`);
+    if (list.length) out.push(`<ul>${list.map(item => `<li>${inline(item)}</li>`).join('')}</ul>`);
+    if (table.length) {
+      const rows = table.filter(row => !/^\|[-| :]+\|$/.test(row)).map(row => row.replace(/^\||\|$/g, '').split('|').map(cell => cell.trim()));
+      out.push(`<div class="table-wrap"><table><thead><tr>${rows[0].map(cell => `<th>${inline(cell)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(row => `<tr>${row.map(cell => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    }
+    para = []; list = []; table = [];
+  };
+  for (const line of lines) {
+    if (/^# /.test(line)) { flush(); title = line.slice(2).trim(); }
+    else if (/^## /.test(line)) { flush(); out.push(`<h2>${inline(line.slice(3))}</h2>`); }
+    else if (/^- /.test(line)) { if (para.length || table.length) flush(); list.push(line.slice(2)); }
+    else if (/^\|/.test(line)) { if (para.length || list.length) flush(); table.push(line.trim()); }
+    else if (!line.trim()) flush();
+    else { if (list.length || table.length) flush(); para.push(line.trim()); }
+  }
+  flush();
+  return { title, html: out.join('\n    ') };
 }
 
 async function page(path, title, description, body, options) {
@@ -213,6 +244,17 @@ await page('/privacy/', 'Privacy centre | Qarehub',
 for (const product of products) {
   const path = appPath(product);
   await page(path, `${product.name} | Qarehub`, product.description, productPage(product));
+  const legal = product.slug === 'indopdf' ? await legalDoc('indopdf-privacy') : null;
+  if (legal) {
+    await page(path + 'privacy/', `${legal.title} | Qarehub`, 'How the IndoPDF app handles your information.',
+      intro('', legal.title, 'Privacy policy for the IndoPDF app by Qarehub Technologies Private Limited.', [['Privacy centre', '/privacy/'], [product.name, path], ['Privacy policy']]) +
+      content(`<div class="legal">${legal.html}</div>`));
+    const terms = await legalDoc('indopdf-terms');
+    await page(path + 'terms/', `${terms.title} | Qarehub`, 'The terms for using the IndoPDF app.',
+      intro('', terms.title, 'Terms for using the IndoPDF app by Qarehub Technologies Private Limited.', [[product.name, path], ['Terms and conditions']]) +
+      content(`<div class="legal">${terms.html}</div>`));
+    continue;
+  }
   await page(path + 'privacy/', `${product.name} privacy information | Qarehub`,
     `App privacy information for ${product.name}.`,
     intro('', `${product.name} privacy`, `Privacy information for the ${product.name} app.`, [['Privacy centre', '/privacy/'], [product.name]]) +

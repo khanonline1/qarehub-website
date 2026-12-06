@@ -181,3 +181,12 @@ a { color: inherit; text-underline-offset: .22em; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* Legal documents (privacy policy, terms) */
+.legal h2 { margin-top: 2rem; }
+.legal ul { padding-left: 1.25rem; }
+.legal li { margin: .4rem 0; }
+.legal .table-wrap { overflow-x: auto; }
+.legal table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.legal th, .legal td { border: 1px solid #d9dccf; padding: .6rem .75rem; text-align: left; vertical-align: top; }
+.legal th { background: #eef0e6; }

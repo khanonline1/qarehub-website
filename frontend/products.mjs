@@ -2,7 +2,7 @@ export const site = {
   name: 'Qarehub',
   legalName: 'Qarehub Technologies Private Limited',
   origin: 'https://qarehub.in',
-  email: '',
+  email: 'support@qarehub.in',
 };
 
 export const products = [
