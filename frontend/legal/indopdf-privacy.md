@@ -45,7 +45,7 @@ You can withdraw a permission at any time in your phone's Settings. Features tha
 
 IndoPDF includes software from Google. These services may collect information as described in their own policies.
 
-**Google AdMob (ads, free version only).** To show ads, measure them, and prevent fraud, AdMob may collect your device's advertising ID, IP address, device and app information, and how you interact with ads. Depending on your choices and where you live, ads may be personalised. See [How Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites).
+**Google AdMob (ads, free version only).** To show ads, measure them, and prevent fraud, AdMob may collect your device's advertising ID, IP address, device and app information, and how you interact with ads. Depending on your choices and where you live, ads may be personalised. See [How Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites). Where the law requires it (for example the EEA, UK and Switzerland), IndoPDF asks for your consent before any ad is requested, using Google's consent form, and you can change your choice later in Settings → About and legal → Ad privacy choices.
 You can reset or delete your advertising ID, or opt out of personalised ads, in your phone's Settings → Google → Ads (or Settings → Privacy → Ads). 
 
 **Google Play Billing (Pro subscription).** When you subscribe, Google Play processes the payment. We receive only a purchase confirmation (such as a purchase token and the product you bought) so the app can unlock Pro. We do not receive your payment details. See the Google Payments Privacy Notice and the [Google Privacy Policy](https://policies.google.com/privacy).
@@ -60,7 +60,7 @@ We only receive information from you if you contact us (for example by email). W
 
 ## 5. Children
 
-IndoPDF is not directed at children. Under India's Digital Personal Data Protection Act, 2023, a "child" is anyone under 18. If you are under 18, use IndoPDF only with the consent and supervision of a parent or guardian. We do not knowingly allow personalised ads for users under 18. If you believe a child has used the app in a way that concerns you, contact us.
+IndoPDF is not directed at children. Under India's Digital Personal Data Protection Act, 2023, a "child" is anyone under 18. If you are under 18, use IndoPDF only with the consent and supervision of a parent or guardian. If you believe a child has used the app in a way that concerns you, contact us.
 
 ## 6. Security
 
