@@ -1,7 +1,7 @@
 # IndoPDF Privacy Policy
 
 **Effective date:** 7 December 2026
-**Last updated:** 7 December 2026
+**Last updated:** 8 December 2026
 
 This policy explains what information the IndoPDF app ("IndoPDF", "the app") handles, why, and the choices you have. IndoPDF is made by Qarehub Technologies Private Limited, Kolkata, West Bengal, India ("we", "us").
 
@@ -51,6 +51,8 @@ You can reset or delete your advertising ID, or opt out of personalised ads, in 
 **Google Play Billing (Pro subscription).** When you subscribe, Google Play processes the payment. We receive only a purchase confirmation (such as a purchase token and the product you bought) so the app can unlock Pro. We do not receive your payment details. See the Google Payments Privacy Notice and the [Google Privacy Policy](https://policies.google.com/privacy).
 
 **Google ML Kit and Google Play services.** Text recognition, background removal for photos, and the document scanner run on your phone. Your images and documents are not sent to Google for these features. Google Play services may download the scanner component and may send Google limited diagnostic and usage information (such as device type, app version and performance data), as described in the [ML Kit terms](https://developers.google.com/ml-kit/terms).
+
+**Tesseract (open-source text recognition).** Pages in Tamil, Bengali, Assamese, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Odia and Urdu are read by Tesseract, an open-source engine built into the app with its language files. It runs entirely on your phone, needs no internet connection and sends nothing to anyone.
 
 We do not sell your personal data. We do not use analytics or crash-reporting services of our own.
 
