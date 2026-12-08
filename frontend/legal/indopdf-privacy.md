@@ -9,7 +9,7 @@ In short:
 
 - **Your documents stay on your phone.** We do not upload, read, or keep copies of your files. We do not run servers that receive your documents.
 - **We do not ask you to create an account.** We do not collect your name, email address or phone number through the app.
-- **The free version shows ads from Google AdMob.** Google may collect device information, such as the advertising ID, to show and measure ads. Pro subscribers do not see ads.
+- **The free version shows ads from Google AdMob.** Google may collect information such as your advertising ID, IP address and approximate location, and diagnostic data, to show and measure ads. Pro subscribers do not see ads.
 - **Payments are handled by Google Play.** We never see your card or UPI details.
 
 ## 1. Information that stays on your device
@@ -33,7 +33,6 @@ IndoPDF works on your phone. The following information is created and kept only 
 
 | Permission | Why |
 |---|---|
-| Camera | To scan documents. Only used while you are scanning. Photos are processed on your phone. |
 | Notifications | To show the Read aloud play/pause controls while audio is playing. |
 | Internet and network state | To load ads, to check subscriptions with Google Play, and for Google Play services features such as the document scanner. Your documents are not uploaded. |
 | Foreground service (media playback) | So Read aloud can keep playing when you leave the app. |
@@ -41,18 +40,25 @@ IndoPDF works on your phone. The following information is created and kept only 
 
 You can withdraw a permission at any time in your phone's Settings. Features that need it will stop working.
 
+**Camera:** IndoPDF does not ask for the camera permission. Scanning uses Google's document scanner (part of Google Play services), which operates the camera and passes the scanned pages to IndoPDF.
+
 ## 3. Information handled by third parties
 
 IndoPDF includes software from Google. These services may collect information as described in their own policies.
 
-**Google AdMob (ads, free version only).** To show ads, measure them, and prevent fraud, AdMob may collect your device's advertising ID, IP address, device and app information, and how you interact with ads. Depending on your choices and where you live, ads may be personalised. See [How Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites). Where the law requires it (for example the EEA, UK and Switzerland), IndoPDF asks for your consent before any ad is requested, using Google's consent form, and you can change your choice later in Settings → About and legal → Ad privacy choices.
-You can reset or delete your advertising ID, or opt out of personalised ads, in your phone's Settings → Google → Ads (or Settings → Privacy → Ads). 
+**Google AdMob (ads, free version only).** To show ads, measure them, and prevent fraud, AdMob collects and shares: your device's advertising ID and app set ID; your IP address, which can be used to estimate your approximate location; device and app information; how you interact with the app and its ads (such as app launches, taps and video views); and crash logs and performance data (such as launch time, freezes and battery use). Depending on your choices and where you live, ads may be personalised. See [How Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites). Where the law requires it (for example the EEA, UK and Switzerland), IndoPDF asks for your consent before any ad is requested, using Google's consent form, and you can change your choice later in Settings → About and legal → Ad privacy choices.
+You can reset or delete your advertising ID, or opt out of personalised ads, in your phone's Settings → Google → Ads (or Settings → Privacy → Ads).
+Once Google Play has confirmed a Pro subscription, IndoPDF does not start Google's ad services. Just after installing or reinstalling, or if Google Play has not been reached for more than 7 days, they may start before that confirmation. 
 
 **Google Play Billing (Pro subscription).** When you subscribe, Google Play processes the payment. We receive only a purchase confirmation (such as a purchase token and the product you bought) so the app can unlock Pro. We do not receive your payment details. See the Google Payments Privacy Notice and the [Google Privacy Policy](https://policies.google.com/privacy).
 
-**Google ML Kit and Google Play services.** Text recognition, background removal for photos, and the document scanner run on your phone. Your images and documents are not sent to Google for these features. Google Play services may download the scanner component and may send Google limited diagnostic and usage information (such as device type, app version and performance data), as described in the [ML Kit terms](https://developers.google.com/ml-kit/terms).
+**Google ML Kit and Google Play services.** Text recognition, background removal for photos, and the document scanner run on your phone. Your images and documents are not sent to Google for these features. Google Play services may download the scanner component. These features send Google limited diagnostic and usage information, such as device model and system version, app version, performance data, error codes and an identifier for the device or installation. This applies to free and Pro users alike. See the [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) and [ML Kit terms](https://developers.google.com/ml-kit/terms).
 
 **Tesseract (open-source text recognition).** Pages in Tamil, Bengali, Assamese, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Odia and Urdu are read by Tesseract, an open-source engine built into the app with its language files. It runs entirely on your phone, needs no internet connection and sends nothing to anyone.
+
+**Encryption in transit.** The information described in this section is sent to Google over encrypted connections (HTTPS/TLS).
+
+**How long it is kept.** We do not receive or store this advertising and diagnostic information ourselves. Google keeps it as described in [How Google retains data](https://policies.google.com/technologies/retention).
 
 We do not sell your personal data. We do not use analytics or crash-reporting services of our own.
 
