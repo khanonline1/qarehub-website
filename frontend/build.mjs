@@ -241,7 +241,7 @@ await page('/privacy/', 'Privacy centre | Qarehub',
   intro('', 'Privacy centre', 'Find privacy information for the Qarehub website and individual apps.', [['Privacy centre']]) +
   `<section class="section"><div class="shell split-section">
     <div><h2>App privacy</h2><div class="link-list">${products.map(product => `<a href="${appPath(product)}privacy/">${safe(product.name)} privacy</a>`).join('')}</div></div>
-    <div class="company-details"><h2>Website privacy</h2><p>This website has no sign-in, forms, advertising scripts or analytics tags. The hosting provider may process technical request information to operate the website.</p></div>
+    <div class="company-details"><h2>Website privacy</h2><p>This website has no sign-in or forms. We use Google Tag Manager with Google Analytics, and Microsoft Clarity, to understand how visitors use the site. These services may set cookies and receive your IP address, device and browser details, and the pages you view and how you interact with them. We do not collect names or contact details through the website, and we ask Clarity to mask text and page content. See the <a href="https://policies.google.com/privacy">Google</a> and <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a> privacy statements. The hosting provider may also process technical request information to operate the website.</p></div>
   </div></section>`);
 
 for (const product of products) {

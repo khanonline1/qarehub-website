@@ -16,6 +16,16 @@ const inlineHash = `'sha256-${createHash('sha256').update(inlineScript).digest('
 const gtm = 'https://www.googletagmanager.com';
 const ga = ['https://www.google-analytics.com', 'https://region1.google-analytics.com'];
 
+// Microsoft Clarity (https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-csp).
+// Hosts are listed explicitly instead of https://*.clarity.ms. Clarity load-balances its
+// collection endpoint across a.clarity.ms ... z.clarity.ms. c.bing.com is Microsoft's
+// documented companion origin. Install Clarity with the official GTM template (it injects
+// https://www.clarity.ms/tag/<id> as an external script). A Custom HTML tag runs inline script,
+// which this policy deliberately blocks.
+const clarityCollect = Array.from('abcdefghijklmnopqrstuvwxyz', letter => `https://${letter}.clarity.ms`);
+const clarityScripts = ['https://www.clarity.ms', 'https://scripts.clarity.ms'];
+const bing = 'https://c.bing.com';
+
 /**
  * Production = Google's documented minimum for GTM + Google Analytics (no Ads).
  * debug = extra origins for GTM Preview mode / Tag Assistant. Enable only on
@@ -27,10 +37,10 @@ const ga = ['https://www.google-analytics.com', 'https://region1.google-analytic
 export function headerPolicy({ debug = false, cloudflareInsights = false } = {}) {
   const csp = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", inlineHash, gtm],
+    'script-src': ["'self'", inlineHash, gtm, ...clarityScripts],
     'style-src': ["'self'"],
-    'img-src': ["'self'", gtm, ...ga],
-    'connect-src': ["'self'", gtm, ...ga, 'https://analytics.google.com', 'https://www.google.com'],
+    'img-src': ["'self'", gtm, ...ga, bing],
+    'connect-src': ["'self'", gtm, ...ga, 'https://analytics.google.com', 'https://www.google.com', ...clarityCollect, bing],
     'base-uri': ["'none'"],
     'frame-ancestors': ["'none'"],
     'form-action': ["'self'"],
