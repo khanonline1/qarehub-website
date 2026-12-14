@@ -35,8 +35,3 @@ Run npm run build and deploy dist/ to a static host. To deploy the Node service,
 The static site needs no API connection. The backend can be hosted independently if an app or future admin dashboard needs it.
 
 Before using the site in app submissions, configure the verified company support email in frontend/products.mjs, add official listing URLs using the optional googlePlay and appStore fields, and replace app privacy placeholders with reviewed, app-specific policies. Use privacyUrl to link an existing policy or update the relevant page in frontend/build.mjs. Connect qarehub.in to the production host and confirm the privacy and support URLs work without sign-in after publication.
-
-
-## Tag Manager debugging
-
-Headers are generated at build time by frontend/security.mjs; no dashboard variables are used. The `main` branch always gets the strict production CSP and Cross-Origin-Opener-Policy. Any other branch builds as a noindex preview. The branch named `gtm-debug` also adds the Tag Manager Preview-mode origins and omits COOP so Tag Assistant can connect. Push `gtm-debug`, open its preview URL in Tag Assistant, and never merge that branch's output into production. `npm run build:debug` does the same locally.

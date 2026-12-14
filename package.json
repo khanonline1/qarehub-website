@@ -5,7 +5,6 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node frontend/build.mjs",
-    "build:debug": "node frontend/build.mjs --debug",
     "start": "node --env-file-if-exists=.env backend/server.mjs",
     "dev": "npm run build && npm start"
   }

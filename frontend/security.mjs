@@ -17,26 +17,14 @@ const gtm = 'https://www.googletagmanager.com';
 const ga = ['https://www.google-analytics.com', 'https://region1.google-analytics.com'];
 
 /**
- * Build mode comes from build-time values only (no runtime or dashboard variables):
- *  - Cloudflare Workers Builds sets WORKERS_CI_BRANCH for every build automatically.
- *  - "main" is production: strict CSP + COOP, indexable. Nothing can enable debug there.
- *  - Any other branch is a preview: noindex headers + meta, no sitemap in robots.txt.
- *  - The branch named "gtm-debug" (or a local `npm run build:debug`, which passes --debug) also gets GTM
- *    Preview-mode origins and drops COOP, because COOP: same-origin severs window.opener
- *    and Tag Assistant cannot connect.
+ * Production = Google's documented minimum for GTM + Google Analytics (no Ads).
+ * debug = extra origins for GTM Preview mode / Tag Assistant. Enable only on
+ *   preview deployments: GTM_DEBUG_HEADERS=1. It also drops the COOP header,
+ *   because COOP: same-origin severs window.opener and Tag Assistant cannot connect.
+ * cloudflareInsights = only if Cloudflare Web Analytics is intentionally enabled:
+ *   CLOUDFLARE_INSIGHTS=1.
  */
-export const debugBranch = 'gtm-debug';
-
-export function buildMode(env = process.env) {
-  const branch = env.WORKERS_CI_BRANCH || env.CF_PAGES_BRANCH || '';
-  const production = branch === 'main';
-  const localDebug = process.argv.includes('--debug');
-  const debug = !production && (branch === debugBranch || localDebug);
-  const preview = debug || (branch !== '' && !production);
-  return { branch, debug, preview, cloudflareInsights: env.CLOUDFLARE_INSIGHTS === '1' };
-}
-
-export function headerPolicy({ debug = false, preview = false, cloudflareInsights = false } = {}) {
+export function headerPolicy({ debug = false, cloudflareInsights = false } = {}) {
   const csp = {
     'default-src': ["'self'"],
     'script-src': ["'self'", inlineHash, gtm],
@@ -68,12 +56,11 @@ export function headerPolicy({ debug = false, preview = false, cloudflareInsight
     'Strict-Transport-Security': 'max-age=31536000',
   };
   if (!debug) headers['Cross-Origin-Opener-Policy'] = 'same-origin';
-  if (preview) headers['X-Robots-Tag'] = 'noindex, nofollow';
   return headers;
 }
 
 export function policyFromEnv(env = process.env) {
-  return headerPolicy(buildMode(env));
+  return headerPolicy({ debug: env.GTM_DEBUG_HEADERS === '1', cloudflareInsights: env.CLOUDFLARE_INSIGHTS === '1' });
 }
 
 export function headersFile(policy) {
