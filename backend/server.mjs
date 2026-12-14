@@ -4,6 +4,7 @@ import { stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { products, site } from '../frontend/products.mjs';
+import { policyFromEnv } from '../frontend/security.mjs';
 
 const root = fileURLToPath(new URL('../dist', import.meta.url));
 const port = Number(process.env.PORT || 3000);
@@ -34,10 +35,7 @@ function serveFile(req, res, file, { status = 200, size } = {}) {
 }
 
 export async function handleRequest(req, res) {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self'; script-src 'self' 'sha256-jYHg7tXSuuVUqjy+JeRT8vyG97+Spkw5IFHdQEBbmrw=' https://www.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  for (const [name, value] of Object.entries(policyFromEnv())) res.setHeader(name, value);
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');

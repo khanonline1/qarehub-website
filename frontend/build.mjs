@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { products, site } from './products.mjs';
+import { googleTag, headersFile, policyFromEnv } from './security.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
 const publicDir = new URL('./public/', import.meta.url);
@@ -33,13 +34,6 @@ function icon(product) {
 function breadcrumbs(items) {
   return `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${items.map(([label, url]) => `<li>${url ? `<a href="${url}">${safe(label)}</a>` : `<span aria-current="page">${safe(label)}</span>`}</li>`).join('')}</ol></nav>`;
 }
-
-const googleTag = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5LRX5W5V"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>`;
 
 function layout(title, description, path, main, { index = true } = {}) {
   return `<!doctype html>
@@ -215,6 +209,7 @@ async function page(path, title, description, body, options) {
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(publicDir, dist, { recursive: true });
+await writeFile(new URL('_headers', dist), headersFile(policyFromEnv()));
 
 await page('/', 'Qarehub Technologies | QuickQare, IndoPDF & IndoCut',
   'Explore Qarehub Technologies apps for home services, document scanning and mobile video editing.', home);
