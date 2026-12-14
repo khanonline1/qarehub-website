@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { products, site } from './products.mjs';
-import { googleTag, headersFile, policyFromEnv } from './security.mjs';
+import { buildMode, googleTag, headersFile, headerPolicy } from './security.mjs';
+
+const mode = buildMode();
 
 const dist = new URL('../dist/', import.meta.url);
 const publicDir = new URL('./public/', import.meta.url);
@@ -35,7 +37,8 @@ function breadcrumbs(items) {
   return `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${items.map(([label, url]) => `<li>${url ? `<a href="${url}">${safe(label)}</a>` : `<span aria-current="page">${safe(label)}</span>`}</li>`).join('')}</ol></nav>`;
 }
 
-function layout(title, description, path, main, { index = true } = {}) {
+function layout(title, description, path, main, { index: indexable = true } = {}) {
+  const index = indexable && !mode.preview;
   return `<!doctype html>
 <html lang="en"><head>
 ${googleTag}
@@ -209,7 +212,7 @@ async function page(path, title, description, body, options) {
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(publicDir, dist, { recursive: true });
-await writeFile(new URL('_headers', dist), headersFile(policyFromEnv()));
+await writeFile(new URL('_headers', dist), headersFile(headerPolicy(mode)));
 
 await page('/', 'Qarehub Technologies | QuickQare, IndoPDF & IndoCut',
   'Explore Qarehub Technologies apps for home services, document scanning and mobile video editing.', home);
@@ -272,5 +275,5 @@ await page('/404.html', 'Page not found | Qarehub', 'The requested Qarehub page 
   content('<a class="button primary" href="/">Back to home</a>'), { index: false });
 
 await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(path => `  <url><loc>${site.origin + path}</loc></url>`).join('\n')}\n</urlset>\n`);
-await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`);
+await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\n${mode.preview ? '' : `Sitemap: ${site.origin}/sitemap.xml\n`}`);
 console.log(`Built ${routes.length} indexable Qarehub pages.`);
