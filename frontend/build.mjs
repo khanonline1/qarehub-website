@@ -8,6 +8,9 @@ const publicDir = new URL('./public/', import.meta.url);
 const stylesheetVersion = createHash('sha256')
   .update(await readFile(new URL('assets/site.css', publicDir)))
   .digest('hex').slice(0, 12);
+const scriptVersion = createHash('sha256')
+  .update(await readFile(new URL('assets/analytics.js', publicDir)))
+  .digest('hex').slice(0, 12);
 const featured = products.filter(product => product.featured);
 const upcoming = products.filter(product => !product.featured && !product.partnerApp);
 const partnerApp = products.find(product => product.partnerApp);
@@ -15,6 +18,11 @@ const routes = [];
 const safe = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
+// Declarative analytics attributes read by assets/analytics.js (no inline script).
+const track = (event, product, extra = '') => ` data-track="${event}"${product ? ` data-app-id="${product.slug}" data-app-name="${safe(product.name)}"` : ''}${extra}`;
+const pageType = path => path === '/' ? 'home' : path === '/404.html' ? 'not_found'
+  : /^\/apps\/[^/]+\/$/.test(path) ? 'product' : /^\/apps\//.test(path) ? 'legal'
+  : path.slice(1, -1) || 'other';
 const appPath = product => '/apps/' + product.slug + '/';
 const logo = '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Qarehub</span>';
 const heroImage = '/assets/product-family.webp';
@@ -54,40 +62,41 @@ ${index ? `<link rel="canonical" href="${site.origin + path}">` : '<meta name="r
 <meta property="og:image:alt" content="Illustrated previews of three Qarehub apps">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=${stylesheetVersion}">
-</head><body>
+<script src="/assets/analytics.js?v=${scriptVersion}" defer></script>
+</head><body data-page-type="${pageType(path)}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="shell bar">
+<header class="top" data-location="header"><div class="shell bar">
   <a class="brand" href="/" aria-label="Qarehub home">${logo}</a>
   <nav class="main-nav" aria-label="Main navigation"><a href="/#apps"${path.startsWith('/apps/') ? ' aria-current="true"' : ''}>Our apps</a><a href="/company/"${path === '/company/' ? ' aria-current="page"' : ''}>Company</a><a href="/privacy/"${path === '/privacy/' ? ' aria-current="page"' : ''}>Privacy</a></nav>
-  <a class="button quiet header-action" href="/support/"${path === '/support/' ? ' aria-current="page"' : ''}>Support</a>
+  <a class="button quiet header-action"${track('support_click')} href="/support/"${path === '/support/' ? ' aria-current="page"' : ''}>Support</a>
 </div></header>
 <main id="main">${main}</main>
-<footer class="footer"><div class="shell">
+<footer class="footer" data-location="footer"><div class="shell">
   <div class="footer-top">
     <div class="footer-brand"><a class="brand" href="/" aria-label="Qarehub home">${logo}</a><p>${site.legalName}</p></div>
     <nav class="footer-links" aria-label="Products"><p>Products</p>${featured.map(product => `<a href="${appPath(product)}">${safe(product.name)}</a>`).join('')}<a href="${appPath(partnerApp)}">QuickQare Partner</a></nav>
-    <nav class="footer-links" aria-label="Company resources"><p>Qarehub</p><a href="/company/">About</a><a href="/support/">Support</a><a href="/privacy/">Privacy centre</a></nav>
+    <nav class="footer-links" aria-label="Company resources"><p>Qarehub</p><a href="/company/">About</a><a href="/support/"${track('support_click')}>Support</a><a href="/privacy/">Privacy centre</a></nav>
   </div>
   <div class="footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} ${site.legalName}</span><span>India</span></div>
 </div></footer></body></html>`;
 }
 
 function card(product) {
-  return `<article class="app-card ${product.theme}">
+  return `<article class="app-card ${product.theme}" data-location="app_card">
   <div class="card-top">${icon(product)}<span class="category">${safe(product.category)}</span></div>
   <div class="card-body"><h3>${safe(product.name)}</h3><p>${safe(product.description)}</p></div>
-  <a class="text-link" href="${appPath(product)}">Explore ${safe(product.name)}</a>
+  <a class="text-link"${track('product_select', product)} href="${appPath(product)}">Explore ${safe(product.name)}</a>
 </article>`;
 }
 
-function appRow(product, url = appPath(product), label = product.category) {
-  return `<a class="app-row" href="${url}">${icon(product)}<span><strong>${safe(product.name)}</strong><small>${safe(label)}</small></span></a>`;
+function appRow(product, url = appPath(product), label = product.category, event = 'product_select') {
+  return `<a class="app-row"${track(event, product)} href="${url}">${icon(product)}<span><strong>${safe(product.name)}</strong><small>${safe(label)}</small></span></a>`;
 }
 
 function companyProduct(product, description) {
-  return `<article class="company-product">${icon(product)}<div>
+  return `<article class="company-product" data-location="company_portfolio">${icon(product)}<div>
     <h4>${safe(product.name)}</h4><p>${safe(description)}</p>
-    <a class="text-link" href="${appPath(product)}">Explore ${safe(product.name)}</a>
+    <a class="text-link"${track('product_select', product)} href="${appPath(product)}">Explore ${safe(product.name)}</a>
   </div></article>`;
 }
 
@@ -119,13 +128,13 @@ const home = `
   <div class="section-heading"><h2>Our apps</h2></div>
   <div class="card-grid">${featured.map(card).join('')}</div>
   <div class="portfolio-more">
-    <div class="more-panel"><h3>For service professionals</h3>${appRow(partnerApp)}</div>
-    <div class="more-panel"><h3>In development</h3><div class="upcoming-list">${upcoming.map(product => appRow(product)).join('')}</div></div>
+    <div class="more-panel" data-location="app_list"><h3>For service professionals</h3>${appRow(partnerApp)}</div>
+    <div class="more-panel" data-location="app_list"><h3>In development</h3><div class="upcoming-list">${upcoming.map(product => appRow(product)).join('')}</div></div>
   </div>
 </div></section>
-<section class="support-band"><div class="shell band-inner">
+<section class="support-band" data-location="support_band"><div class="shell band-inner">
   <div><h2>Need help with an app?</h2><p>Find product support, booking help, and privacy information.</p></div>
-  <div class="actions"><a class="button light" href="/support/">Visit support</a><a class="button inverse" href="/privacy/">Privacy centre</a></div>
+  <div class="actions"><a class="button light"${track('support_click')} href="/support/">Visit support</a><a class="button inverse" href="/privacy/">Privacy centre</a></div>
 </div></section>`;
 
 function intro(label, title, description, crumbs) {
@@ -140,17 +149,17 @@ function content(markup) {
 
 function productActions(product) {
   const links = [
-    [product.url, `Visit ${product.name}`],
-    [product.googlePlay, 'Google Play'],
-    [product.appStore, 'App Store'],
+    [product.url, `Visit ${product.name}`, track('quickqare_website_click', product, ' data-platform="web"')],
+    [product.googlePlay, 'Google Play', track('play_store_click', product, ' data-platform="android"')],
+    [product.appStore, 'App Store', ''],
   ].filter(([url]) => url);
   if (!links.length) return `<p class="release-note">${product.featured || product.partnerApp ? 'App store links will be available at launch.' : 'In development'}</p>`;
-  return `<div class="actions">${links.map(([url, label], index) => `<a class="button ${index === 0 ? 'primary' : 'quiet'}" href="${safe(url)}">${safe(label)}</a>`).join('')}</div>`;
+  return `<div class="actions">${links.map(([url, label, attrs], index) => `<a class="button ${index === 0 ? 'primary' : 'quiet'}"${attrs} href="${safe(url)}">${safe(label)}</a>`).join('')}</div>`;
 }
 
 function productPage(product) {
   const path = appPath(product);
-  return `<section class="inner-hero product-hero ${product.theme}"><div class="shell">
+  return `<section class="inner-hero product-hero ${product.theme}" data-location="product_hero" data-product-view data-app-id="${product.slug}" data-app-name="${safe(product.name)}"><div class="shell">
     ${breadcrumbs([['Our apps', '/#apps'], [product.name]])}
     <div class="product-lockup">
       ${icon(product)}
@@ -162,9 +171,9 @@ function productPage(product) {
   ${product.features.length ? `<section class="section"><div class="shell"><h2>What you can do</h2>
     <dl class="feature-list">${product.features.map(([label, detail]) => `<div><dt>${safe(label)}</dt><dd>${safe(detail)}</dd></div>`).join('')}</dl>
   </div></section>` : ''}
-  <section class="section product-support" id="support"><div class="shell split-section">
+  <section class="section product-support" id="support" data-location="product_support"><div class="shell split-section">
     <div><h2>App support</h2><p>${safe(product.support)}</p></div>
-    <div class="link-list"><a href="/support/#contact">Support and contact</a><a href="${path}privacy/">Privacy information</a>${product.slug === 'indopdf' ? `<a href="${path}terms/">Terms and conditions</a>` : ''}${product.slug === 'quickqare' ? `<a href="${appPath(partnerApp)}">QuickQare Partner app</a>` : ''}</div>
+    <div class="link-list"><a href="/support/#contact"${track('support_click', product)}>Support and contact</a><a href="${path}privacy/">Privacy information</a>${product.slug === 'indopdf' ? `<a href="${path}terms/">Terms and conditions</a>` : ''}${product.slug === 'quickqare' ? `<a href="${appPath(partnerApp)}">QuickQare Partner app</a>` : ''}</div>
   </div></section>`;
 }
 
@@ -230,10 +239,10 @@ await page('/support/', 'Support & contact | Qarehub',
   'Find app support and ways to contact Qarehub.',
   intro('', 'Support and contact', 'Choose an app for help or visit QuickQare for booking enquiries.', [['Support']]) +
   `<section class="section"><div class="shell split-section">
-    <div><h2>Help by app</h2><div class="support-grid">${products.map(product => appRow(product, appPath(product) + '#support')).join('')}</div></div>
-    <div class="company-details" id="contact"><h2>Contact</h2><p>For QuickQare bookings, service coverage and partner enquiries, visit QuickQare.</p>
-    <a class="button primary" href="https://quickqare.in">Visit QuickQare</a>
-    ${site.email ? `<p>For other enquiries, email <a href="mailto:${safe(site.email)}">${safe(site.email)}</a>.</p>` : ''}</div>
+    <div><h2>Help by app</h2><div class="support-grid">${products.map(product => appRow(product, appPath(product) + '#support', product.category, 'support_click')).join('')}</div></div>
+    <div class="company-details" id="contact" data-location="support_contact"><h2>Contact</h2><p>For QuickQare bookings, service coverage and partner enquiries, visit QuickQare.</p>
+    <a class="button primary"${track('quickqare_website_click', null, ' data-platform="web"')} href="https://quickqare.in">Visit QuickQare</a>
+    ${site.email ? `<p>For other enquiries, email <a${track('contact_click', null, ' data-contact-method="email"')} href="mailto:${safe(site.email)}">${safe(site.email)}</a>.</p>` : ''}</div>
   </div></section>`);
 
 await page('/privacy/', 'Privacy centre | Qarehub',
@@ -262,7 +271,7 @@ for (const product of products) {
     `App privacy information for ${product.name}.`,
     intro('', `${product.name} privacy`, `Privacy information for the ${product.name} app.`, [['Privacy centre', '/privacy/'], [product.name]]) +
     content(product.privacyUrl ? `<a class="button primary" href="${safe(product.privacyUrl)}">Read the privacy policy</a>`
-      : product.url ? `<p>For privacy information about QuickQare services, visit the QuickQare website.</p><a class="button primary" href="${safe(product.url)}">Visit QuickQare</a>`
+      : product.url ? `<p>For privacy information about QuickQare services, visit the QuickQare website.</p><a class="button primary"${track('quickqare_website_click', null, ' data-platform="web"')} href="${safe(product.url)}">Visit QuickQare</a>`
       : `<p>The privacy policy for ${safe(product.name)} will be published before its app store release.</p><a class="text-link" href="/privacy/">Back to privacy centre</a>`),
     { index: false });
 }
