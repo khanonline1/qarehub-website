@@ -90,7 +90,7 @@ We may update this policy when the app changes or the law requires. We will post
 
 Qarehub Technologies Private Limited
 Kolkata, West Bengal, India
-Website: https://www.qarehub.in/support/
+Website: https://qarehub.in/support/
 Email: support@qarehub.in
 
 **Grievance Officer:** Grievance Officer, Qarehub Technologies Private Limited, support@qarehub.in

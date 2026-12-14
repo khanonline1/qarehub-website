@@ -61,6 +61,8 @@ a { color: inherit; text-underline-offset: .22em; }
 .eyebrow { color: #2a634a; font-size: .875rem; font-weight: 700; letter-spacing: .075em; text-transform: uppercase; }
 .hero h1 { margin: .9rem 0 1.05rem; font-size: clamp(3rem, 4.65vw, 5.5rem); line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
 .hero-accent { display: block; color: #2e694e; }
+.hero .hero-brand { display: block; margin-bottom: .9rem; line-height: 1.6; }
+.hero-company { max-width: 35rem; margin-top: .75rem; color: var(--muted); }
 .hero-intro, .page-intro { max-width: 35rem; color: var(--muted); font-size: clamp(1.06rem, 1.55vw, 1.2rem); }
 .hero-art { overflow: hidden; border-radius: 1.25rem; border: 1px solid #cbdacc; background: #dde9dd; }
 .hero-art img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }

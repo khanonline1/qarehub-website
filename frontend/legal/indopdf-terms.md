@@ -3,7 +3,7 @@
 **Effective date:** 7 December 2026
 **Last updated:** 7 December 2026
 
-These terms are an agreement between you and Qarehub Technologies Private Limited, Kolkata, West Bengal, India ("we", "us") for your use of the IndoPDF mobile app ("IndoPDF", "the app"). By installing or using the app you agree to these terms and to our [Privacy Policy](https://www.qarehub.in/apps/indopdf/privacy/). If you do not agree, do not use the app.
+These terms are an agreement between you and Qarehub Technologies Private Limited, Kolkata, West Bengal, India ("we", "us") for your use of the IndoPDF mobile app ("IndoPDF", "the app"). By installing or using the app you agree to these terms and to our [Privacy Policy](https://qarehub.in/apps/indopdf/privacy/). If you do not agree, do not use the app.
 
 ## 1. Who can use IndoPDF
 
@@ -109,6 +109,6 @@ We may update these terms. We will post the new version at this address and chan
 
 Qarehub Technologies Private Limited
 Kolkata, West Bengal, India
-Website: https://www.qarehub.in/support/
+Website: https://qarehub.in/support/
 Email: support@qarehub.in
 Grievance Officer: Grievance Officer, Qarehub Technologies Private Limited, support@qarehub.in

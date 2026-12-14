@@ -27,6 +27,21 @@ const pageType = path => path === '/' ? 'home' : path === '/404.html' ? 'not_fou
   : /^\/apps\/[^/]+\/$/.test(path) ? 'product' : /^\/apps\//.test(path) ? 'legal'
   : path.slice(1, -1) || 'other';
 const appPath = product => '/apps/' + product.slug + '/';
+// Homepage structured data. A JSON-LD block is data, not script, so it needs no CSP hash.
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [{
+    '@type': 'Organization', '@id': `${site.origin}/#organization`,
+    name: site.name, legalName: site.legalName,
+    alternateName: ['Qarehub Technologies', 'Qarehub India'],
+    url: `${site.origin}/`, logo: `${site.origin}/assets/logo.png`, email: site.email,
+    brand: { '@type': 'Brand', name: 'QuickQare', url: 'https://quickqare.in/' },
+  }, {
+    '@type': 'WebSite', '@id': `${site.origin}/#website`,
+    name: site.name, alternateName: 'Qarehub Technologies', url: `${site.origin}/`,
+    publisher: { '@id': `${site.origin}/#organization` },
+  }],
+}).replace(/</g, '\\u003c');
 const logo = '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Qarehub</span>';
 const heroImage = '/assets/product-family.webp';
 const glyphs = {
@@ -63,9 +78,10 @@ ${index ? `<link rel="canonical" href="${site.origin + path}">` : '<meta name="r
 <meta property="og:url" content="${site.origin + path}">
 <meta property="og:image" content="${site.origin + heroImage}">
 <meta property="og:image:alt" content="Illustrated previews of three Qarehub apps">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=${stylesheetVersion}">
-<script src="/assets/consent.js?v=${consentVersion}" defer></script>
+${path === '/' ? `<script type="application/ld+json">${structuredData}</script>\n` : ''}<script src="/assets/consent.js?v=${consentVersion}" defer></script>
 <script src="/assets/analytics.js?v=${scriptVersion}" defer></script>
 </head><body data-page-type="${pageType(path)}">
 <a class="skip" href="#main">Skip to content</a>
@@ -126,9 +142,10 @@ const companyPortfolio = [
 
 const home = `
 <section class="hero"><div class="shell hero-grid">
-  <div class="hero-copy"><p class="eyebrow">Qarehub Technologies</p>
-    <h1>Technology for <span class="hero-accent">everyday life.</span></h1>
+  <div class="hero-copy">
+    <h1><span class="eyebrow hero-brand">Qarehub Technologies</span> Technology for <span class="hero-accent">everyday life.</span></h1>
     <p class="hero-intro">Book home services in Kolkata, scan documents, or edit videos from your phone.</p>
+    <p class="hero-company">${site.legalName} is an Indian technology company based in Kolkata, West Bengal.</p>
     <div class="actions"><a href="/#apps" class="button primary">Explore our apps</a><a href="/company/" class="button quiet">About Qarehub</a></div>
   </div>
   <figure class="hero-art"><img src="${heroImage}" width="1536" height="1024" alt="Illustrated previews of the QuickQare, IndoPDF and IndoCut apps" fetchpriority="high"></figure>
@@ -214,14 +231,17 @@ async function legalDoc(name) {
     else { if (list.length || table.length) flush(); para.push(line.trim()); }
   }
   flush();
-  return { title, html: out.join('\n    ') };
+  // The document's own "Last updated" line dates it in the sitemap.
+  const stated = lines.join('\n').match(/^\*\*Last updated:\*\* (\d{1,2} \w+ \d{4})/m);
+  const updated = stated && new Date(`${stated[1]} UTC`).toISOString().slice(0, 10);
+  return { title, updated, html: out.join('\n    ') };
 }
 
 async function page(path, title, description, body, options) {
   const file = new URL(path === '/404.html' ? '404.html' : path.slice(1) + 'index.html', dist);
   await mkdir(new URL('.', file), { recursive: true });
   await writeFile(file, layout(title, description, path, body, options));
-  if (options?.index !== false) routes.push(path);
+  if (options?.index !== false) routes.push({ path, lastmod: options?.lastmod });
 }
 
 await rm(dist, { recursive: true, force: true });
@@ -230,7 +250,8 @@ await cp(publicDir, dist, { recursive: true });
 await writeFile(new URL('_headers', dist), headersFile(policyFromEnv()));
 
 await page('/', 'Qarehub Technologies | QuickQare, IndoPDF & IndoCut',
-  'Explore Qarehub Technologies apps for home services, document scanning and mobile video editing.', home);
+  'Qarehub Technologies, an Indian company building QuickQare home services in Kolkata, IndoPDF document scanning and IndoCut video editing.', home,
+  { lastmod: '2026-12-15' });
 
 await page('/company/', 'Company | Qarehub',
   'Meet Qarehub Technologies Private Limited and explore its home services platform, mobile tools and products in development.',
@@ -260,7 +281,7 @@ await page('/privacy/', 'Privacy centre | Qarehub',
   `<section class="section"><div class="shell split-section">
     <div><h2>App privacy</h2><div class="link-list">${products.map(product => `<a href="${appPath(product)}privacy/">${safe(product.name)} privacy</a>`).join('')}</div></div>
     <div class="company-details"><h2>Website privacy</h2><p>This website has no sign-in or forms. We use Google Tag Manager with Google Analytics, and Microsoft Clarity, to understand how visitors use the site.</p><p>Analytics cookies are off unless you choose Accept. If you accept, these services may set cookies and receive your IP address, device and browser details, and the pages you view and how you interact with them.</p><p>If you decline or make no choice, Microsoft Clarity is not loaded and Google Analytics sets no cookies. Google Tag Manager still loads, and Google still receives limited information about page views and basic interactions such as scrolling, without cookies, including your IP address, browser details and the page address.</p><p>We remember your choice in your browser for 12 months. You can change it at any time with “Cookie settings” at the bottom of any page. Declining after accepting removes the Google Analytics and Clarity cookies from this site.</p><p>We do not collect names or contact details through the website, and we ask Clarity to mask text and page content. See the <a href="https://policies.google.com/privacy">Google</a> and <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a> privacy statements. The hosting provider may also process technical request information to operate the website.</p></div>
-  </div></section>`);
+  </div></section>`, { lastmod: '2026-12-15' });
 
 for (const product of products) {
   const path = appPath(product);
@@ -269,11 +290,13 @@ for (const product of products) {
   if (legal) {
     await page(path + 'privacy/', `${legal.title} | Qarehub`, 'How the IndoPDF app handles your information.',
       intro('', legal.title, 'Privacy policy for the IndoPDF app by Qarehub Technologies Private Limited.', [['Privacy centre', '/privacy/'], [product.name, path], ['Privacy policy']]) +
-      content(`<div class="legal">${legal.html}</div>`));
+      content(`<div class="legal">${legal.html}</div>`),
+      { lastmod: legal.updated });
     const terms = await legalDoc('indopdf-terms');
     await page(path + 'terms/', `${terms.title} | Qarehub`, 'The terms for using the IndoPDF app.',
       intro('', terms.title, 'Terms for using the IndoPDF app by Qarehub Technologies Private Limited.', [[product.name, path], ['Terms and conditions']]) +
-      content(`<div class="legal">${terms.html}</div>`));
+      content(`<div class="legal">${terms.html}</div>`),
+      { lastmod: terms.updated });
     continue;
   }
   await page(path + 'privacy/', `${product.name} privacy information | Qarehub`,
@@ -289,6 +312,6 @@ await page('/404.html', 'Page not found | Qarehub', 'The requested Qarehub page 
   intro('', 'Page not found', 'The page you requested could not be found.', [['Page not found']]) +
   content('<a class="button primary" href="/">Back to home</a>'), { index: false });
 
-await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(path => `  <url><loc>${site.origin + path}</loc></url>`).join('\n')}\n</urlset>\n`);
+await writeFile(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(({ path, lastmod }) => `  <url><loc>${site.origin + path}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`);
 console.log(`Built ${routes.length} indexable Qarehub pages.`);
