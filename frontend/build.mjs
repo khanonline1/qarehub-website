@@ -11,6 +11,9 @@ const stylesheetVersion = createHash('sha256')
 const scriptVersion = createHash('sha256')
   .update(await readFile(new URL('assets/analytics.js', publicDir)))
   .digest('hex').slice(0, 12);
+const consentVersion = createHash('sha256')
+  .update(await readFile(new URL('assets/consent.js', publicDir)))
+  .digest('hex').slice(0, 12);
 const featured = products.filter(product => product.featured);
 const upcoming = products.filter(product => !product.featured && !product.partnerApp);
 const partnerApp = products.find(product => product.partnerApp);
@@ -62,6 +65,7 @@ ${index ? `<link rel="canonical" href="${site.origin + path}">` : '<meta name="r
 <meta property="og:image:alt" content="Illustrated previews of three Qarehub apps">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=${stylesheetVersion}">
+<script src="/assets/consent.js?v=${consentVersion}" defer></script>
 <script src="/assets/analytics.js?v=${scriptVersion}" defer></script>
 </head><body data-page-type="${pageType(path)}">
 <a class="skip" href="#main">Skip to content</a>
@@ -77,8 +81,13 @@ ${index ? `<link rel="canonical" href="${site.origin + path}">` : '<meta name="r
     <nav class="footer-links" aria-label="Products"><p>Products</p>${featured.map(product => `<a href="${appPath(product)}">${safe(product.name)}</a>`).join('')}<a href="${appPath(partnerApp)}">QuickQare Partner</a></nav>
     <nav class="footer-links" aria-label="Company resources"><p>Qarehub</p><a href="/company/">About</a><a href="/support/"${track('support_click')}>Support</a><a href="/privacy/">Privacy centre</a></nav>
   </div>
-  <div class="footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} ${site.legalName}</span><span>India</span></div>
-</div></footer></body></html>`;
+  <div class="footer-bottom"><span>&copy; ${new Date().getUTCFullYear()} ${site.legalName}</span><button type="button" class="link-button" data-consent-open hidden>Cookie settings</button><span>India</span></div>
+</div></footer>
+<section class="consent" data-consent-banner aria-labelledby="consent-title" tabindex="-1" hidden><div class="shell consent-inner">
+  <div><h2 id="consent-title">Cookies on Qarehub</h2>
+    <p>We'd like to use Google Analytics and Microsoft Clarity to understand how visitors use this site. Clarity records interactions such as clicks and scrolling. Analytics cookies stay off unless you accept. <a href="/privacy/">Privacy centre</a></p></div>
+  <div class="consent-actions"><button type="button" class="button primary" data-consent="granted">Accept</button><button type="button" class="button primary" data-consent="denied">Decline</button></div>
+</div></section></body></html>`;
 }
 
 function card(product) {
@@ -250,7 +259,7 @@ await page('/privacy/', 'Privacy centre | Qarehub',
   intro('', 'Privacy centre', 'Find privacy information for the Qarehub website and individual apps.', [['Privacy centre']]) +
   `<section class="section"><div class="shell split-section">
     <div><h2>App privacy</h2><div class="link-list">${products.map(product => `<a href="${appPath(product)}privacy/">${safe(product.name)} privacy</a>`).join('')}</div></div>
-    <div class="company-details"><h2>Website privacy</h2><p>This website has no sign-in or forms. We use Google Tag Manager with Google Analytics, and Microsoft Clarity, to understand how visitors use the site. These services may set cookies and receive your IP address, device and browser details, and the pages you view and how you interact with them. We do not collect names or contact details through the website, and we ask Clarity to mask text and page content. See the <a href="https://policies.google.com/privacy">Google</a> and <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a> privacy statements. The hosting provider may also process technical request information to operate the website.</p></div>
+    <div class="company-details"><h2>Website privacy</h2><p>This website has no sign-in or forms. We use Google Tag Manager with Google Analytics, and Microsoft Clarity, to understand how visitors use the site.</p><p>Analytics cookies are off unless you choose Accept. If you accept, these services may set cookies and receive your IP address, device and browser details, and the pages you view and how you interact with them.</p><p>If you decline or make no choice, Microsoft Clarity is not loaded and Google Analytics sets no cookies. Google Tag Manager still loads, and Google still receives limited information about page views and basic interactions such as scrolling, without cookies, including your IP address, browser details and the page address.</p><p>We remember your choice in your browser for 12 months. You can change it at any time with “Cookie settings” at the bottom of any page. Declining after accepting removes the Google Analytics and Clarity cookies from this site.</p><p>We do not collect names or contact details through the website, and we ask Clarity to mask text and page content. See the <a href="https://policies.google.com/privacy">Google</a> and <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a> privacy statements. The hosting provider may also process technical request information to operate the website.</p></div>
   </div></section>`);
 
 for (const product of products) {

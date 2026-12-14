@@ -5,12 +5,26 @@ export const gtmId = 'GTM-5LRX5W5V';
 // Google's current Tag Manager container snippet (nonce/hash-capable form).
 // Installed once per page, immediately after <head>. Changing the inline script
 // changes its CSP hash automatically.
-const inlineScript = `
+// The Consent Mode default must be queued before GTM loads: everything is denied, except
+// analytics_storage for a visitor who accepted within the last 12 months. assets/consent.js
+// shows the banner and writes the 'qh_consent' value read here.
+export const inlineScript = `
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  (function () {
+    var analytics = 'denied';
+    try {
+      var saved = JSON.parse(localStorage.getItem('qh_consent'));
+      var age = Date.now() - saved.at;
+      if (saved.analytics === 'granted' && age >= 0 && age < 31536000000) analytics = 'granted';
+    } catch (e) {}
+    gtag('consent', 'default', {
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: analytics
+    });
+  })();
   gtag('js', new Date());
 `;
-export const googleTag = `<script async src="https://www.googletagmanager.com/gtm.js?id=${gtmId}"></script>\n<script>${inlineScript}</script>`;
+export const googleTag = `<script>${inlineScript}</script>\n<script async src="https://www.googletagmanager.com/gtm.js?id=${gtmId}"></script>`;
 const inlineHash = `'sha256-${createHash('sha256').update(inlineScript).digest('base64')}'`;
 
 const gtm = 'https://www.googletagmanager.com';
