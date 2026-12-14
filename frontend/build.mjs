@@ -34,9 +34,17 @@ function breadcrumbs(items) {
   return `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${items.map(([label, url]) => `<li>${url ? `<a href="${url}">${safe(label)}</a>` : `<span aria-current="page">${safe(label)}</span>`}</li>`).join('')}</ol></nav>`;
 }
 
+const googleTag = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5LRX5W5V"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>`;
+
 function layout(title, description, path, main, { index = true } = {}) {
   return `<!doctype html>
 <html lang="en"><head>
+${googleTag}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f8f3">
