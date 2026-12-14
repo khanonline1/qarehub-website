@@ -1,7 +1,7 @@
 # IndoPDF Privacy Policy
 
 **Effective date:** 7 December 2026
-**Last updated:** 8 December 2026
+**Last updated:** 12 December 2026
 
 This policy explains what information the IndoPDF app ("IndoPDF", "the app") handles, why, and the choices you have. IndoPDF is made by Qarehub Technologies Private Limited, Kolkata, West Bengal, India ("we", "us").
 
@@ -11,6 +11,7 @@ In short:
 - **We do not ask you to create an account.** We do not collect your name, email address or phone number through the app.
 - **The free version shows ads from Google AdMob.** Google may collect information such as your advertising ID, IP address and approximate location, and diagnostic data, to show and measure ads. Pro subscribers do not see ads.
 - **Payments are handled by Google Play.** We never see your card or UPI details.
+- **Some optional features download what they need once.** Translation language packs come from Google, and the advanced handwriting reader and the equation reader come from Hugging Face. Your documents and pictures are never sent. After the download, these features work without internet.
 
 ## 1. Information that stays on your device
 
@@ -22,6 +23,8 @@ IndoPDF works on your phone. The following information is created and kept only 
 | Signatures and initials you create | Stored encrypted inside the app. |
 | Document names, folders, settings | Stored inside the app. |
 | Text recognised from scanned pages | Recognition runs on your phone. Recognised text is added only to the document you chose. |
+| Handwriting and equations | Read on your phone. If you download the advanced handwriting reader or the equation reader, their files are kept inside the app, are not backed up, and stay until you remove them in the app or uninstall it. |
+| Translation | Runs on your phone, and so does detecting the language of the text. Downloaded language packs stay inside the app. |
 | Read aloud | Uses the text-to-speech voices already installed on your phone. Text is not sent to us. |
 | Spreadsheets you view | Read from the file you pick and shown on screen. They are not saved by the app. |
 
@@ -34,7 +37,7 @@ IndoPDF works on your phone. The following information is created and kept only 
 | Permission | Why |
 |---|---|
 | Notifications | To show the Read aloud play/pause controls while audio is playing. |
-| Internet and network state | To load ads, to check subscriptions with Google Play, and for Google Play services features such as the document scanner. Your documents are not uploaded. |
+| Internet and network state | To load ads, to check subscriptions with Google Play, for Google Play services features such as the document scanner, and to download translation language packs and the optional handwriting and equation readers when you ask for them. Your documents are not uploaded. |
 | Foreground service (media playback) | So Read aloud can keep playing when you leave the app. |
 | Biometric / screen lock | If you turn on the app lock, Android checks your fingerprint, face or PIN. IndoPDF never receives your fingerprint, face data or PIN. |
 
@@ -52,13 +55,15 @@ Once Google Play has confirmed a Pro subscription, IndoPDF does not start Google
 
 **Google Play Billing (Pro subscription).** When you subscribe, Google Play processes the payment. We receive only a purchase confirmation (such as a purchase token and the product you bought) so the app can unlock Pro. We do not receive your payment details. See the Google Payments Privacy Notice and the [Google Privacy Policy](https://policies.google.com/privacy).
 
-**Google ML Kit and Google Play services.** Text recognition, background removal for photos, and the document scanner run on your phone. Your images and documents are not sent to Google for these features. Google Play services may download the scanner component. These features send Google limited diagnostic and usage information, such as device model and system version, app version, performance data, error codes and an identifier for the device or installation. This applies to free and Pro users alike. See the [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) and [ML Kit terms](https://developers.google.com/ml-kit/terms).
+**Google ML Kit and Google Play services.** Text recognition, translation, language detection, background removal for photos, and the document scanner run on your phone. Your images, documents and text are not sent to Google for these features. Google Play services may download the scanner component, and the first time you translate from or into a language, ML Kit downloads that language's pack (about 30 MB) from Google. These features send Google limited diagnostic and usage information, such as device model and system version, app version, performance data, error codes and an identifier for the device or installation. This applies to free and Pro users alike. See the [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) and [ML Kit terms](https://developers.google.com/ml-kit/terms).
 
 **Tesseract (open-source text recognition).** Pages in Tamil, Bengali, Assamese, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Odia and Urdu are read by Tesseract, an open-source engine built into the app with its language files. It runs entirely on your phone, needs no internet connection and sends nothing to anyone.
 
-**Encryption in transit.** The information described in this section is sent to Google over encrypted connections (HTTPS/TLS).
+**Hugging Face (optional handwriting and equation readers).** The advanced handwriting reader (Microsoft's TrOCR model) and the equation reader (the Pix2Text model) are not part of the app. Only when you tap Download does the app fetch their files from Hugging Face (huggingface.co, which delivers large files through its own content delivery network). The app checks each file before using it. Like any website, Hugging Face receives your IP address and basic details of the request, such as the time and which files were asked for. The app sends no advertising ID, account details, documents, pictures or text. See the [Hugging Face Privacy Policy](https://huggingface.co/privacy). After the download, both readers run entirely on your phone, and you can remove them in the app.
 
-**How long it is kept.** We do not receive or store this advertising and diagnostic information ourselves. Google keeps it as described in [How Google retains data](https://policies.google.com/technologies/retention).
+**Encryption in transit.** The information described in this section is sent over encrypted connections (HTTPS/TLS).
+
+**How long it is kept.** We do not receive or store this advertising, diagnostic or download information ourselves. Google keeps it as described in [How Google retains data](https://policies.google.com/technologies/retention). Hugging Face keeps its records as described in its privacy policy.
 
 We do not sell your personal data. We do not use analytics or crash-reporting services of our own.
 
