@@ -6,6 +6,11 @@
   var dl = window.dataLayer = window.dataLayer || [];
   var DEDUPE_MS = 1000;
   var recent = new WeakMap();
+  // Every parameter any event can carry. GTM's Data Layer Variables (Version 2) keep the
+  // last value pushed for a key, so each event must set all of them, or it inherits
+  // the previous event's product, contact method or URL.
+  var PARAMS = ['app_name', 'app_id', 'platform', 'button_location', 'page_type',
+    'contact_method', 'destination_url'];
 
   function attr(el, name) { return el && el.getAttribute(name) || undefined; }
 
@@ -17,10 +22,18 @@
     } catch (e) { return undefined; }
   }
 
+  // The only way events reach the dataLayer. A parameter with no value stays in the
+  // payload as undefined: that overwrites GTM's stored value, and GA4 then omits it.
+  // Do not use null (GA4 receives it as an empty value) or delete the key (stale value).
+  function push(name, values) {
+    var payload = { event: name };
+    PARAMS.forEach(function (key) { payload[key] = values[key]; });
+    dl.push(payload);
+  }
+
   function send(name, el, extra) {
     var holder = el.closest('[data-location]');
-    var payload = {
-      event: name,
+    var values = {
       page_type: document.body.getAttribute('data-page-type') || 'other',
       button_location: attr(holder, 'data-location') || 'page_content',
       app_id: attr(el, 'data-app-id'),
@@ -28,9 +41,8 @@
       platform: attr(el, 'data-platform'),
       contact_method: attr(el, 'data-contact-method')
     };
-    for (var key in extra) payload[key] = extra[key];
-    for (var k in payload) if (payload[k] === undefined) delete payload[k];
-    dl.push(payload);
+    for (var key in extra) values[key] = extra[key];
+    push(name, values);
   }
 
   function onClick(e) {
