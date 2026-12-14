@@ -14,13 +14,6 @@ export const googleTag = `<script async src="https://www.googletagmanager.com/gt
 const inlineHash = `'sha256-${createHash('sha256').update(inlineScript).digest('base64')}'`;
 
 const gtm = 'https://www.googletagmanager.com';
-// Inline <style> blocks injected by GTM Preview mode (bootstrap and badge), as reported by the
-// browser console. Debug builds only; Google may change them, so re-copy from the console if needed.
-const previewStyleHashes = [
-  "'sha256-xWGOGGMGQQ+IV0Om4xzgbDHXUh/+L1c375p0Pb6vF9A='",
-  "'sha256-9HGruJg4WccHXas5I1NmLn7tI1TDh6N26o6+/dy8sm4='",
-  "'sha256-thkzZLnJ7dNR7I/P1TI56IbQN8LsYaIdsuyvzvHmAWE='",
-];
 const ga = ['https://www.google-analytics.com', 'https://region1.google-analytics.com'];
 
 /**
@@ -57,7 +50,7 @@ export function headerPolicy({ debug = false, preview = false, cloudflareInsight
   const add = (directive, ...sources) => { csp[directive] = [...(csp[directive] || []), ...sources]; };
   if (debug) {
     add('script-src', 'https://tagmanager.google.com');
-    add('style-src', gtm, 'https://tagmanager.google.com', 'https://fonts.googleapis.com', ...previewStyleHashes);
+    add('style-src', gtm, 'https://tagmanager.google.com', 'https://fonts.googleapis.com');
     add('img-src', 'https://ssl.gstatic.com', 'https://www.gstatic.com');
     add('font-src', 'https://fonts.gstatic.com', 'data:');
     add('frame-src', gtm);
