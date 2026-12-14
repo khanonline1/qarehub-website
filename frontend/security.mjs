@@ -39,7 +39,7 @@ export function headerPolicy({ debug = false, cloudflareInsights = false } = {})
     'default-src': ["'self'"],
     'script-src': ["'self'", inlineHash, gtm, ...clarityScripts],
     'style-src': ["'self'"],
-    'img-src': ["'self'", gtm, ...ga, bing],
+    'img-src': ["'self'", gtm, ...ga, bing, 'https://c.clarity.ms'],
     'connect-src': ["'self'", gtm, ...ga, 'https://analytics.google.com', 'https://www.google.com', ...clarityCollect, bing],
     'base-uri': ["'none'"],
     'frame-ancestors': ["'none'"],
